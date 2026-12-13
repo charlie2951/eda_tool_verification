@@ -1,0 +1,37 @@
+name: Build Yosys Binary
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    # Match this to your WSL Ubuntu version (e.g., ubuntu-24.04 or ubuntu-22.04)
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gawk git cmake make python3 lld bison clang flex \
+            libffi-dev libfl-dev libreadline-dev pkg-config tcl-dev zlib1g-dev
+
+      - name: Clone Yosys
+        run: |
+          git clone --recurse-submodules --depth 1 https://github.com/YosysHQ/yosys.git
+
+      - name: Build and install to local directory
+        run: |
+          cd yosys
+          cmake --preset release -DCMAKE_INSTALL_PREFIX=$GITHUB_WORKSPACE/yosys-dist
+          cmake --build build-rel --config Release --parallel $(nproc)
+          cmake --install build-rel --strip
+
+      - name: Package binary archive
+        run: |
+          tar -czvf yosys-linux-x64.tar.gz -C $GITHUB_WORKSPACE yosys-dist
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: yosys-linux-x64
+          path: yosys-linux-x64.tar.gz
