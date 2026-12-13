@@ -6,7 +6,7 @@ on:
       verilator_ref:
         description: 'Verilator Git tag or branch (e.g., stable, master, v5.034)'
         required: false
-        default: 'stable'
+        default: 'master'
 
 jobs:
   build-verilator:
@@ -30,7 +30,7 @@ jobs:
 
       - name: Clone Verilator source
         run: |
-          git clone --depth 1 --branch "${VERILATOR_REF}" https://github.com /tmp/verilator
+          git clone --depth 1 --branch "${VERILATOR_REF}" https://github.com/verilator/verilator
 
       - name: Configure and build Verilator
         working-directory: /tmp/verilator
