@@ -17,7 +17,7 @@ jobs:
 
       - name: Clone Icarus Verilog
         run: |
-          git clone --depth 1 https://github.com
+          git clone --depth 1 https://github.com/steveicarus/iverilog.git
 
       - name: Generate configure script
         run: |
