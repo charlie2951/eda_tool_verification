@@ -14,12 +14,9 @@ jobs:
 
     env:
       INSTALL_PREFIX: /opt/verilator
-      VERILATOR_REF: ${{ github.event.inputs.verilator_ref || 'stable' }}
+      VERILATOR_REF: ${{ inputs.verilator_ref || 'master' }}
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
       - name: Install Ubuntu 22.04 build dependencies
         run: |
           sudo apt-get update
@@ -30,11 +27,11 @@ jobs:
 
       - name: Clone Verilator source
         run: |
-          git clone --depth 1 --branch "${VERILATOR_REF}" https://github.com/verilator/verilator.git /tmp/verilator
+          git clone --depth 1 --branch "${VERILATOR_REF}" https://github.com/verilator/verilator.git verilator-src
 
       - name: Configure and build Verilator
-        working-directory: /tmp/verilator
         run: |
+          cd verilator-src
           unset VERILATOR_ROOT
           autoconf
           ./configure --prefix="${INSTALL_PREFIX}"
@@ -55,4 +52,4 @@ jobs:
         with:
           name: verilator-ubuntu-22.04
           path: verilator-ubuntu22.04.tar.gz
-          retention-days: 7
+          
