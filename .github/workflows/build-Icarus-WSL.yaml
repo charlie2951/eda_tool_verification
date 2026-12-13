@@ -1,0 +1,45 @@
+name: Build Icarus Verilog Binary
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    # Match this to your WSL Ubuntu version (e.g., ubuntu-24.04 or ubuntu-22.04)
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf gperf make gcc g++ bison flex \
+            zlib1g-dev libreadline-dev
+
+      - name: Clone Icarus Verilog
+        run: |
+          git clone --depth 1 https://github.com
+
+      - name: Generate configure script
+        run: |
+          cd iverilog
+          sh autoconf.sh
+
+      - name: Configure and build
+        run: |
+          mkdir build && cd build
+          ../iverilog/configure \
+            --prefix=$GITHUB_WORKSPACE/iverilog-dist \
+            CXXFLAGS="-O2 -static-libgcc -static-libstdc++" \
+            LDFLAGS="-s -static-libgcc -static-libstdc++"
+          make -j$(nproc)
+          make install
+
+      - name: Package binary archive
+        run: |
+          tar -czvf iverilog-linux-x64.tar.gz -C $GITHUB_WORKSPACE iverilog-dist
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: iverilog-linux-x64
+          path: iverilog-linux-x64.tar.gz
