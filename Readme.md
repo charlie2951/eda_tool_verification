@@ -13,4 +13,17 @@ sudo apt-get install -y --no-install-recommends \
   g++ make perl python3 zlib1g zlib1g-dev libfl2 z3
 
 ```
+2. Add to path
+
+```bash
+# 1. Unzip the GitHub artifact 
+unzip verilator-ubuntu-22.04.zip 
+
+# 2. Extract the tar.gz archive into /opt (creates /opt/verilator)
+sudo tar -xzf ~/verilator-ubuntu22.04.tar.gz -C /opt
+# 3. Add to bashrc
+echo 'export PATH="/opt/verilator/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
+
+```
 
