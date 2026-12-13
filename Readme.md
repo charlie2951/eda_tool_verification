@@ -1,4 +1,4 @@
-# Building Yosys: open source synthesis tool for WSL 
+# Building Open-source Toolchain Icarus Verilog, Yosys for WSL 
 
 ### Steps
 1. Install required packages <p>
