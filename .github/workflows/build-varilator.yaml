@@ -1,0 +1,63 @@
+name: Build Verilator from Source (Ubuntu 22.04)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      verilator_ref:
+        description: 'Verilator Git tag or branch (e.g., stable, master, v5.034)'
+        required: false
+        default: 'stable'
+
+jobs:
+  build-verilator:
+    runs-on: ubuntu-22.04
+
+    env:
+      INSTALL_PREFIX: /opt/verilator
+      VERILATOR_REF: ${{ github.event.inputs.verilator_ref || 'stable' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Ubuntu 22.04 build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            git help2man perl python3 make autoconf g++ flex bison ccache \
+            libgoogle-perftools-dev numactl perl-doc \
+            libfl2 libfl-dev zlib1g zlib1g-dev \
+            z3 libz3-dev
+
+      - name: Clone Verilator source
+        run: |
+          git clone --depth 1 --branch "${VERILATOR_REF}" https://github.com /tmp/verilator
+
+      - name: Configure and build Verilator
+        working-directory: /tmp/verilator
+        run: |
+          unset VERILATOR_ROOT
+          autoconf
+          ./configure --prefix="${INSTALL_PREFIX}"
+          make -j"$(nproc)"
+          sudo make install
+
+      - name: Verify Verilator installation
+        run: |
+          export PATH="${INSTALL_PREFIX}/bin:${PATH}"
+          verilator --version
+
+      - name: Package Verilator build for WSL Ubuntu 22.04
+        run: |
+          tar -czf verilator-ubuntu22.04.tar.gz -C /opt verilator
+
+      - name: Upload built Verilator artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: verilator-ubuntu-22.04
+          path: verilator-ubuntu22.04.tar.gz
+          retention-days: 7
