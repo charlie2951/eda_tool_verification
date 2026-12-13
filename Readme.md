@@ -10,7 +10,7 @@ sudo apt install -y tcl libreadline8 libffi8 zlib1g
 ```bash
 sudo apt-get update
 sudo apt-get install -y --no-install-recommends \
-  g++ make perl python3 zlib1g zlib1g-dev libfl2 z3 ccache
+  g++ make perl python3 zlib1g zlib1g-dev libfl2 z3 ccache lcov
 
 ```
 2. Add to path
