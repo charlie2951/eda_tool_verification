@@ -30,7 +30,7 @@ jobs:
 
       - name: Clone Verilator source
         run: |
-          git clone --depth 1 --branch "${VERILATOR_REF}" https://github.com/verilator/verilator
+          git clone --depth 1 --branch "${VERILATOR_REF}" https://github.com/tmp/verilator
 
       - name: Configure and build Verilator
         working-directory: /tmp/verilator
