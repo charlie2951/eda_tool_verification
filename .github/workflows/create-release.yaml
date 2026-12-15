@@ -1,7 +1,7 @@
 name: Release Existing Artifact
 
 on:
-  workflow_dispatch: # Allows you to trigger this manually from the Actions tab
+  workflow_dispatch:
     inputs:
       run_id:
         description: 'The Workflow Run ID containing the artifacts'
@@ -9,10 +9,13 @@ on:
       tag_name:
         description: 'Release tag (e.g., v1.0.0)'
         required: true
+      release_name:
+        description: 'Release title/name (optional, defaults to tag)'
+        required: true
 
 permissions:
   contents: write
-  actions: read # Required to read artifacts from another workflow run
+  actions: read
 
 jobs:
   publish-release:
@@ -29,6 +32,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # Uses release_name if provided; otherwise falls back to tag_name
+          TITLE="${{ github.event.inputs.release_name || github.event.inputs.tag_name }}"
+          
           gh release create "${{ github.event.inputs.tag_name }}" ./artifacts/**/* \
-            --title "Release ${{ github.event.inputs.tag_name }}" \
+            --repo "${{ github.repository }}" \
+            --title "$TITLE" \
             --generate-notes
