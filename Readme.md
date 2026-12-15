@@ -1,5 +1,6 @@
-# Building Open-source Toolchain Icarus Verilog, Yosys, Verilator for WSL / Ubuntu22.04
-
+# Pre-built Open-source Toolchain Icarus Verilog, Yosys, Verilator for WSL / Ubuntu22.04
+## Note: Make sure that you are using Ubuntu 22.04, not other versions. 
+### You can check your Windows PC for installing Ubuntu through WSL (Windows Subsystem for Linux). If already installed, check the version of Ubuntu.
 ### Steps
 1. Install required packages <p>
 ```bash
@@ -13,17 +14,20 @@ sudo apt-get install -y --no-install-recommends \
   g++ make perl python3 zlib1g zlib1g-dev libfl2 z3 ccache lcov
 
 ```
-2. Add to path
+2. Download Binary from Release and place inside your home directory 
+   - For Icarus Verilog: https://github.com/charlie2951/eda_tool_verification/releases/download/v1.0.1/iverilog-linux-x64.tar.gz
+   - For Verilator: https://github.com/charlie2951/eda_tool_verification/releases/download/v1.0.2/verilator-ubuntu22.04.tar.gz
+   - For Yosys tool: https://github.com/charlie2951/eda_tool_verification/releases/download/v1.0.0/yosys-linux-x64.tar.gz
+     
+4. Extract and Add to path
 
 ```bash
-# 1. Unzip the GitHub artifact 
-unzip verilator-ubuntu-22.04.zip 
-
-# 2. Extract the tar.gz archive into /opt (creates /opt/verilator)
-sudo tar -xzf ~/verilator-ubuntu22.04.tar.gz -C /opt
-# 3. Add to bashrc
-echo 'export PATH="/opt/verilator/bin:$PATH"' >> ~/.bashrc
+# 1. Extract the tar.gz archive into /opt (creates /opt/verilator)
+tar -xzf ~/verilator-ubuntu22.04.tar.gz -C /home/subir/    #(change the name as per your home dir) 
+# 2. Add to bashrc (change PATH as per your system, it should points to bin)
+echo 'export PATH="/home/subir/verilator/bin:$PATH"' >> ~/.bashrc
 source ~/.bashrc
 
 ```
+Follow the same process for others
 
