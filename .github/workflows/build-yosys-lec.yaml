@@ -1,0 +1,44 @@
+name: Build Yosys Binary (with SBY and EQY)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    # Match this to your WSL Ubuntu version (e.g., ubuntu-24.04 or ubuntu-22.04)
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gawk git cmake make python3 python3-click lld bison clang flex \
+            libffi-dev libfl-dev libreadline-dev pkg-config tcl-dev zlib1g-dev
+
+      - name: Clone Yosys, SBY, and EQY
+        run: |
+          git clone --recurse-submodules --depth 1 https://github.com/YosysHQ/yosys.git
+          git clone --depth 1 https://github.com/YosysHQ/sby.git
+          git clone --depth 1 https://github.com/YosysHQ/eqy.git
+
+      - name: Build and install Yosys
+        run: |
+          cd yosys
+          cmake --preset release -DCMAKE_INSTALL_PREFIX=$GITHUB_WORKSPACE/yosys-dist
+          cmake --build build-rel --config Release --parallel $(nproc)
+          cmake --install build-rel --strip
+
+      - name: Install SBY and EQY
+        run: |
+          make -C sby PREFIX=$GITHUB_WORKSPACE/yosys-dist install
+          make -C eqy PREFIX=$GITHUB_WORKSPACE/yosys-dist install
+
+      - name: Package binary archive
+        run: |
+          tar -czvf yosys-sby-linux-x64.tar.gz -C $GITHUB_WORKSPACE yosys-dist
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: yosys-sby-linux-x64
+          path: yosys-sby-linux-x64.tar.gz
