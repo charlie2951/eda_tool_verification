@@ -1,4 +1,4 @@
-# Building Open-source Toolchain Icarus Verilog, Yosys for WSL 
+# Building Open-source Toolchain Icarus Verilog, Yosys, Verilator for WSL / Ubuntu22.04
 
 ### Steps
 1. Install required packages <p>
