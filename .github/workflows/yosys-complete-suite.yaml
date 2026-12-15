@@ -6,34 +6,54 @@ on:
 
 env:
   INSTALL_PREFIX: ${{ github.workspace }}/yosys-formal-suite
+  CCACHE_DIR: ${{ github.workspace }}/.ccache
+  CCACHE_MAXSIZE: 2G
 
 jobs:
   build-suite:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Install System Dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            build-essential clang bison flex \
+            build-essential clang bison flex ccache \
             libreadline-dev gawk tcl-dev libffi-dev git \
             graphviz xdot pkg-config python3 python3-pip \
             libboost-system-dev libboost-python-dev libboost-filesystem-dev \
             zlib1g-dev cmake ninja-build curl libgmp-dev \
             libmpfr-dev libmpc-dev autoconf automake libtool gperf
 
-      - name: Create Install Directory
-        run: mkdir -p ${{ env.INSTALL_PREFIX }}
+      - name: Restore ccache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-yosys-formal-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            ccache-yosys-formal-${{ runner.os }}-
 
-      # 1. Build and Install Yosys
+      - name: Configure ccache & Install Directory
+        run: |
+          mkdir -p ${{ env.INSTALL_PREFIX }} ${{ env.CCACHE_DIR }}
+          ccache --zero-stats
+          ccache --set-config=compression=true
+          ccache --set-config=sloppiness=file_macro,time_macros,include_file_mtime,include_file_ctime
+          # Prepend ccache symlinks so CMake, Meson, and Autotools use it automatically
+          echo "/usr/lib/ccache" >> $GITHUB_PATH
+
+      # 1. Build and Install Yosys (CMake + Ninja + ccache)
       - name: Build Yosys
         run: |
           git clone --depth 1 --recurse-submodules https://github.com/YosysHQ/yosys.git
           cd yosys
-          ./configure --prefix=${{ env.INSTALL_PREFIX }}
-          make -j$(nproc)
-          make install PREFIX=${{ env.INSTALL_PREFIX }}
+          cmake -B build -G Ninja \
+            -DCMAKE_INSTALL_PREFIX=${{ env.INSTALL_PREFIX }} \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+          cmake --build build -j$(nproc)
+          cmake --install build
 
       # 2. Build and Install SymbiYosys (sby)
       - name: Build SymbiYosys (sby)
@@ -64,7 +84,7 @@ jobs:
       # 5. Build and Install Bitwuzla
       - name: Build Bitwuzla
         run: |
-          pip3 install meson
+          pip3 install --break-system-packages meson
           git clone --depth 1 https://github.com/bitwuzla/bitwuzla.git
           cd bitwuzla
           ./configure.py --prefix ${{ env.INSTALL_PREFIX }}
@@ -78,7 +98,7 @@ jobs:
           git clone --depth 1 https://github.com/SRI-CSL/yices2.git
           cd yices2
           autoconf
-          ./configure --prefix=${{ env.INSTALL_PREFIX }}
+          ./configure --prefix=${{ env.INSTALL_PREFIX }} CC="ccache gcc" CXX="ccache g++"
           make -j$(nproc)
           make install
 
@@ -87,10 +107,13 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/Z3Prover/z3.git
           cd z3
-          python3 scripts/mk_make.py --prefix=${{ env.INSTALL_PREFIX }}
+          CXX="ccache g++" CC="ccache gcc" python3 scripts/mk_make.py --prefix=${{ env.INSTALL_PREFIX }}
           cd build
           make -j$(nproc)
           make install
+
+      - name: Show ccache Statistics
+        run: ccache --show-stats
 
       # 8. Create a helper environment script inside the bundle
       - name: Create Environment Setup Script
@@ -109,13 +132,11 @@ jobs:
           source ${{ env.INSTALL_PREFIX }}/env.sh
           mkdir -p /tmp/smoke_test && cd /tmp/smoke_test
 
-          # Verify solver binaries execute cleanly
           boolector --version
           bitwuzla --version
           yices-smt2 --version
           z3 --version
 
-          # 1. Create a small SystemVerilog 4-bit saturating counter with formal assertions
           cat << 'EOF' > counter.sv
           module counter (
               input  logic       clk,
@@ -139,7 +160,6 @@ jobs:
           endmodule
           EOF
 
-          # 2. Configure SBY to test both Yices 2 and Z3 engines
           cat << 'EOF' > counter.sby
           [tasks]
           bmc_yices bmc
@@ -167,7 +187,6 @@ jobs:
 
           sby -f counter.sby
 
-          # 3. Create a functionally equivalent gate-level/rewritten variant for EQY
           cat << 'EOF' > counter_gate.sv
           module counter (
               input  logic       clk,
@@ -182,7 +201,6 @@ jobs:
           endmodule
           EOF
 
-          # 4. Configure and run EQY equivalence check
           cat << 'EOF' > counter.eqy
           [gold]
           read -sv counter.sv
@@ -208,6 +226,6 @@ jobs:
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: yosys-sby-eqy-ubuntu22.04-x64
+          name: yosys-sby-eqy-ubuntu24.04-x64
           path: ${{ env.INSTALL_PREFIX }}
           
