@@ -2,8 +2,7 @@ name: Build Yosys, SBY, EQY & Solvers
 
 on:
   workflow_dispatch: # Allows manual triggering from the Actions tab
-  push:
-    branches: [ main ]
+  
 
 env:
   INSTALL_PREFIX: ${{ github.workspace }}/yosys-formal-suite
@@ -32,7 +31,7 @@ jobs:
         run: |
           git clone --depth 1 --recurse-submodules https://github.com/YosysHQ/yosys.git
           cd yosys
-          make config-gcc
+          ./configure --prefix=${{ env.INSTALL_PREFIX }}
           make -j$(nproc)
           make install PREFIX=${{ env.INSTALL_PREFIX }}
 
