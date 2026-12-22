@@ -1,6 +1,6 @@
 # Pre-built Open-source Toolchain Icarus Verilog, Yosys, Verilator for WSL / Ubuntu22.04
 ## Note: Make sure that you are using Ubuntu 22.04, not other versions. 
-### You can check your Windows PC for installing Ubuntu through WSL (Windows Subsystem for Linux). If already installed, check the version of Ubuntu.
+### You can check your Windows PC for installing Ubuntu through WSL (Windows Subsystem for Linux). If it is already installed, check the version of Ubuntu.
 ### Steps
 1. Install required packages <p>
 ```bash
@@ -31,3 +31,5 @@ source ~/.bashrc
 ```
 Follow the same process for others
 
+## Lab Exercise
+1. [Coverage analysis of 32 bit ALU](https://github.com/charlie2951/eda_tool_verification/blob/main/lab/ALU_Verification.md)
